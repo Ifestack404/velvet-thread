@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { CATS, CurrencyToggle, SEED, SIZES, WA, img, naira } from './App.jsx'
+import { CATS, CurrencyToggle, DarkToggle, FirstOrderPopup, REVIEW_POOL, SEED, SIZES, SaleCountdown, WA, galleryFor, img, naira } from './App.jsx'
 import {
   Accordion, Alert, Avatar, Badge, Breadcrumb, Button, Card, CardContent,
   CardDescription, CardHeader, CardTitle, Checkbox, Input, Label, Pagination,
@@ -24,6 +24,7 @@ export function Layout({ children }) {
   const count = cart.reduce((s, i) => s + i.qty, 0)
   return (
     <div className="app">
+      <SaleCountdown />
       <div className="topbar">Free delivery: Lagos over ₦75,000 · US over $75 · Use code <b>STACK10</b> for 10% off</div>
       <header className="nav">
         <Link className="logo" to="/">VELVET<span>THREAD</span></Link>
@@ -36,7 +37,9 @@ export function Layout({ children }) {
           <Link to="/admin">Admin</Link>
         </nav>
         <div className="nav-actions">
+          <DarkToggle />
           <CurrencyToggle />
+          <Link className="icon-btn" to="/account">Account</Link>
           <Link className="icon-btn" to="/wishlist" aria-label="Wishlist">♡</Link>
           <Link className="bag-btn" to="/cart">Bag ({count})</Link>
         </div>
@@ -87,6 +90,21 @@ function ProductCard({ p }) {
   )
 }
 
+export function RecentlyViewed({ products }) {
+  let ids = []
+  try { ids = JSON.parse(localStorage.getItem('vt-recent') || '[]') } catch {}
+  const items = ids.map(id => products.find(p => p.id === id)).filter(Boolean)
+  if (!items.length) return null
+  return (
+    <section className="recent"><h3>Recently viewed</h3>
+      <div className="recent-rail">{items.map(p => (
+        <Link key={p.id} to={`/product/${p.id}`} className="recent-card">
+          <img src={p.img} alt={p.name} loading="lazy" /><b>{p.name}</b><small>{naira(p.price)}</small>
+        </Link>))}</div>
+    </section>
+  )
+}
+
 export function ShopPage() {
   const [params, setParams] = useSearchParams()
   const [products] = useProducts()
@@ -124,13 +142,29 @@ export function ShopPage() {
           <Checkbox id="shop-sale" checked={saleOnly} onChange={setSaleOnly} label="On sale only" />
           <Alert title={`${visible.length} styles`}>Free delivery: Lagos over ₦75,000 · US over $75 · STACK10 = 10% off.</Alert>
         </CardContent></Card>
-        <div className="grid">
+        <RecentlyViewed products={products} />
+      <div className="grid">
           {visible.slice((page - 1) * 8, page * 8).map(p => <ProductCard key={p.id} p={p} />)}
           {visible.length === 0 && <p className="empty">No styles match those filters.</p>}
         </div>
         <div className="mt-10"><Pagination page={page} pages={Math.ceil(visible.length / 8)} onChange={setPage} /></div>
       </main>
     </Layout>
+  )
+}
+
+export function SizeGuideModal({ onClose }) {
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <button className="close" onClick={onClose}>✕</button>
+        <h3>Size guide — US / UK / EU</h3>
+        <table className="size-table"><thead><tr><th>Size</th><th>US</th><th>UK</th><th>EU</th><th>Chest (in)</th></tr></thead>
+        <tbody>{[['XS','0–2','4–6','32–34','32–34'],['S','4–6','8–10','36–38','34–36'],['M','8–10','12–14','40–42','36–38'],['L','12–14','16–18','44–46','38–41'],['XL','16–18','20–22','48–50','41–44']].map(r =>
+          <tr key={r[0]}>{r.map((c,i)=><td key={i}>{c}</td>)}</tr>)}</tbody></table>
+        <p>Between sizes? Size up for Ankara and tailored pieces.</p>
+      </div>
+    </div>
   )
 }
 
@@ -144,6 +178,14 @@ export function ProductPage() {
   const [size, setSize] = useState('M')
   const [color, setColor] = useState('')
   const [qty, setQty] = useState(1)
+  const [shot, setShot] = useState(0)
+  const [sizeGuide, setSizeGuide] = useState(false)
+  useEffect(() => {
+    try {
+      const prev = JSON.parse(localStorage.getItem('vt-recent') || '[]').filter(id => id !== p.id)
+      localStorage.setItem('vt-recent', JSON.stringify([p.id, ...prev].slice(0, 6)))
+    } catch {}
+  }, [p.id])
   if (!p) return <Layout><main className="shop"><h2>Product not found</h2><Link className="btn primary" to="/shop">Back to shop</Link></main></Layout>
   const chosenColor = color || p.colors?.[0] || 'Standard'
   const related = products.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4)

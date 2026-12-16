@@ -50,6 +50,19 @@ const EXTRA = [
   { id: 36, name: 'Silk Scarf — Ankara Print', cat: 'Accessories', price: 15400, old: 20000, img: img('photo-1601924994987-69e26d50dc26'), tag: 'Lagos × Houston', rating: 4.9, colors: ['Sunset', 'Ocean'] },
 ]
 SEED.push(...EXTRA)
+SEED.forEach((p, i) => { p.stock = [3, 12, 5, 20, 2, 8, 15, 4][i % 8] })
+export const REVIEW_POOL = [
+  { name: 'Adaeze O.', city: 'Lagos', stars: 5, text: 'Quality pass my expectation. Delivery reach in 2 days, packaging clean.' },
+  { name: 'Marcus T.', city: 'Houston', stars: 5, text: 'Ordered Tuesday, wore it Saturday. Fit is true to US sizing.' },
+  { name: 'Fatima S.', city: 'Abuja', stars: 4, text: 'Beautiful piece, runs slightly small — size up if between sizes.' },
+  { name: 'Jasmine R.', city: 'Atlanta', stars: 5, text: 'The Ankara detail gets compliments every single time.' },
+  { name: 'Tunde B.', city: 'Lagos', stars: 5, text: 'Second order already. WhatsApp support replied in minutes.' },
+  { name: 'Priya K.', city: 'New York', stars: 4, text: 'Fabric feels premium, colours exactly like the photos.' },
+]
+export const galleryFor = (p) => [p.img,
+  img('photo-1445205170230-053b83016050'),
+  img('photo-1441986300917-64674bd600d8'),
+  img('photo-1567401893414-76b7b1e5a7a5')]
 
 export const CATS = ['All', 'Women', 'Men', 'Shoes', 'Accessories']
 export const SIZES = ['XS', 'S', 'M', 'L', 'XL']
@@ -154,6 +167,7 @@ export function StoreHome() {
 
   return (
     <div className="app">
+      <SaleCountdown />
       <div className="topbar">Free delivery: Lagos over ₦75,000 · US over $75 · Use code <b>STACK10</b> for 10% off</div>
       <header className="nav">
         <a className="logo" href="/">VELVET<span>THREAD</span></a>
@@ -166,6 +180,7 @@ export function StoreHome() {
         </nav>
         <div className="nav-actions">
           <input placeholder="Search styles…" value={query} onChange={e => setQuery(e.target.value)} />
+          <DarkToggle />
           <CurrencyToggle />
           <a className="icon-btn" href="/wishlist" aria-label="Wishlist">♡ {wish.length || ''}</a>
           <a className="bag-btn" href="/cart">Bag ({cartCount})</a>
@@ -491,6 +506,7 @@ export function StoreHome() {
       )}
 
       {toast && <div className="toast">{toast}</div>}
+      <FirstOrderPopup />
       <button className="sticky-bag" onClick={() => setDrawer(true)}>🛍 Bag ({cartCount}){subtotal > 0 ? ` · ${naira(subtotal)}` : ''}</button>
     </div>
   )
@@ -499,6 +515,59 @@ export function StoreHome() {
 
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { ShopPage, ProductPage, CartPage, CheckoutPage, AdminPage, AboutPage, LookbookPage, WishlistPage, TrackPage, NotFoundPage } from './pages.jsx'
+
+export function SaleCountdown() {
+  const [left, setLeft] = useState('')
+  useEffect(() => {
+    const tick = () => {
+      const end = new Date(); end.setHours(23, 59, 59, 999)
+      let d = Math.max(0, end - Date.now())
+      const h = String(Math.floor(d / 3.6e6)).padStart(2, '0')
+      const m = String(Math.floor(d % 3.6e6 / 6e4)).padStart(2, '0')
+      const sec = String(Math.floor(d % 6e4 / 1e3)).padStart(2, '0')
+      setLeft(`${h}:${m}:${sec}`)
+    }
+    tick(); const t = setInterval(tick, 1000); return () => clearInterval(t)
+  }, [])
+  return <div className="sale-bar">⚡ Flash sale ends tonight — <b>{left}</b> left · Extra 10% with <b>STACK10</b></div>
+}
+export function DarkToggle() {
+  const [dark, setDark] = useState(() => { try { return localStorage.getItem('vt-theme') === 'dark' } catch { return false } })
+  useEffect(() => {
+    document.documentElement.classList.toggle('vt-dark', dark)
+    try { localStorage.setItem('vt-theme', dark ? 'dark' : 'light') } catch {}
+  }, [dark])
+  return <button className="icon-btn" aria-label="Toggle dark mode" onClick={() => setDark(!dark)}>{dark ? '☀️' : '🌙'}</button>
+}
+export function FirstOrderPopup() {
+  const [show, setShow] = useState(false)
+  const [email, setEmail] = useState('')
+  const [done, setDone] = useState(false)
+  useEffect(() => {
+    try { if (localStorage.getItem('vt-popup')) return } catch {}
+    const t = setTimeout(() => setShow(true), 6000)
+    return () => clearTimeout(t)
+  }, [])
+  if (!show) return null
+  const close = () => { setShow(false); try { localStorage.setItem('vt-popup', '1') } catch {} }
+  return (
+    <div className="overlay" onClick={close}>
+      <div className="modal popup" onClick={e => e.stopPropagation()}>
+        <button className="close" onClick={close}>✕</button>
+        {done ? <>
+          <h3>You're in 🎉</h3><p>Use <b>STACK10</b> for 10% off your first order.</p>
+          <button className="btn primary" onClick={close}>Start shopping</button>
+        </> : <>
+          <p className="eyebrow dark">First order treat</p>
+          <h3>10% off, on us</h3>
+          <p>Join the drop list for early access to Houston × Lagos releases.</p>
+          <input placeholder="you@email.com" value={email} onChange={e => setEmail(e.target.value)} />
+          <button className="btn primary" disabled={!email.includes('@')} onClick={() => { setDone(true); try { localStorage.setItem('vt-popup', '1') } catch {} }}>Claim 10% off</button>
+        </>}
+      </div>
+    </div>
+  )
+}
 
 export default function App() {
   return (
