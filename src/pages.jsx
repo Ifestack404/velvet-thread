@@ -14,7 +14,7 @@ function useStored(key, fallback) {
   useEffect(() => { localStorage.setItem(key, JSON.stringify(value)) }, [key, value])
   return [value, setValue]
 }
-export const useProducts = () => useStored('vt-products', SEED)
+export const useProducts = () => useStored('vt-products-v2', SEED)
 export const useCart = () => useStored('vt-cart', [])
 export const useOrders = () => useStored('vt-orders', [])
 export const useWish = () => useStored('vt-wish', [])

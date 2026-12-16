@@ -22,6 +22,35 @@ export const SEED = [
   { id: 11, name: 'Minimal Court Sneakers', cat: 'Shoes', price: 44900, old: 56000, img: img('photo-1608231387042-66d1773070a5'), tag: '', rating: 4.8, colors: ['White', 'Sand'] },
   { id: 12, name: 'Canvas Weekender Bag', cat: 'Accessories', price: 41200, old: 50000, img: img('photo-1553062407-98eeb64c6a62'), tag: 'Bestseller', rating: 4.9, colors: ['Brown', 'Olive'] },
 ]
+
+const EXTRA = [
+  { id: 13, name: 'Agbada Royal Set', cat: 'Men', price: 88000, old: 110000, img: img('photo-1507003211169-0a1dd7228f2d'), tag: 'Lagos × Houston', rating: 5.0, colors: ['Ivory', 'Navy', 'Wine'] },
+  { id: 14, name: 'Ankara Wrap Dress', cat: 'Women', price: 42500, old: 55000, img: img('photo-1572804013309-59a88b7e92f1'), tag: 'Bestseller', rating: 4.9, colors: ['Sunset', 'Ocean'] },
+  { id: 15, name: 'Houston Graphic Hoodie', cat: 'Men', price: 38900, old: null, img: img('photo-1556821840-3a63f95609a7'), tag: 'New', rating: 4.8, colors: ['Black', 'Cream'] },
+  { id: 16, name: 'Satin Cami Top', cat: 'Women', price: 19800, old: 26000, img: img('photo-1509631179647-0177331693ae'), tag: '', rating: 4.7, colors: ['Champagne', 'Black'] },
+  { id: 17, name: 'Leather Chelsea Boots', cat: 'Shoes', price: 72500, old: 90000, img: img('photo-1638247025967-b4e38f787b76'), tag: 'Hot', rating: 4.9, colors: ['Brown', 'Black'] },
+  { id: 18, name: 'Stiletto Heels', cat: 'Shoes', price: 46800, old: null, img: img('photo-1543163521-1bf539c55dd2'), tag: 'New', rating: 4.8, colors: ['Nude', 'Red'] },
+  { id: 19, name: 'Gold Hoop Earrings', cat: 'Accessories', price: 14500, old: 19000, img: img('photo-1617038220319-276d3cfab638'), tag: 'Bestseller', rating: 4.9, colors: ['Gold', 'Silver'] },
+  { id: 20, name: 'Aviator Sunglasses', cat: 'Accessories', price: 22900, old: 30000, img: img('photo-1572635196237-14b3f281503f'), tag: '', rating: 4.8, colors: ['Black/Gold', 'Tortoise'] },
+  { id: 21, name: 'Minimalist Watch 40mm', cat: 'Accessories', price: 68400, old: 85000, img: img('photo-1524805444758-089113d48a6d'), tag: 'Limited', rating: 5.0, colors: ['Silver', 'Gold'] },
+  { id: 22, name: 'Cargo Utility Pants', cat: 'Men', price: 35600, old: null, img: img('photo-1517438476312-10d79c077509'), tag: 'New', rating: 4.7, colors: ['Olive', 'Black', 'Sand'] },
+  { id: 23, name: 'Denim Mini Skirt', cat: 'Women', price: 24700, old: 32000, img: img('photo-1583496661160-fb5886a13d44'), tag: '', rating: 4.8, colors: ['Blue', 'Black'] },
+  { id: 24, name: 'Polo Classic Fit', cat: 'Men', price: 21800, old: 28000, img: img('photo-1586363104862-3a5e2ab60d99'), tag: 'Bestseller', rating: 4.9, colors: ['White', 'Navy', 'Burgundy'] },
+  { id: 25, name: 'Sequin Party Dress', cat: 'Women', price: 79200, old: 99000, img: img('photo-1566174053879-31528523f8ae'), tag: 'Hot', rating: 4.9, colors: ['Gold', 'Emerald'] },
+  { id: 26, name: 'Running Flex Trainers', cat: 'Shoes', price: 51300, old: 64000, img: img('photo-1595950653106-6c9ebd614d3a'), tag: 'Bestseller', rating: 4.9, colors: ['White/Blue', 'Black'] },
+  { id: 27, name: 'Leather Belt — Reversible', cat: 'Accessories', price: 16900, old: null, img: img('photo-1624222247344-550fb60583dc'), tag: '', rating: 4.7, colors: ['Black/Brown'] },
+  { id: 28, name: 'Snapback Cap VT', cat: 'Accessories', price: 12800, old: 16500, img: img('photo-1588850561407-ed78c282e89b'), tag: 'New', rating: 4.8, colors: ['Black', 'Red', 'Cream'] },
+  { id: 29, name: 'Tailored Wool Blazer', cat: 'Men', price: 81500, old: 102000, img: img('photo-1507679799987-c73779587ccf'), tag: 'Limited', rating: 5.0, colors: ['Charcoal', 'Navy'] },
+  { id: 30, name: 'Floral Summer Dress', cat: 'Women', price: 36400, old: 47000, img: img('photo-1572804013309-59a88b7e92f1'), tag: '', rating: 4.8, colors: ['Floral pink', 'Floral blue'] },
+  { id: 31, name: 'High-Top Canvas Sneakers', cat: 'Shoes', price: 32700, old: 41000, img: img('photo-1607522370275-f14206abe5d3'), tag: '', rating: 4.7, colors: ['White', 'Black'] },
+  { id: 32, name: 'Crossbody Mini Bag', cat: 'Accessories', price: 38900, old: 48000, img: img('photo-1548036328-c9fa89d128fa'), tag: 'Bestseller', rating: 4.9, colors: ['Tan', 'Black', 'Red'] },
+  { id: 33, name: 'Knit Sweater — Cream', cat: 'Women', price: 33900, old: null, img: img('photo-1576871337622-98d48d1cf531'), tag: 'New', rating: 4.8, colors: ['Cream', 'Cocoa'] },
+  { id: 34, name: 'Linen Shorts Set', cat: 'Men', price: 29400, old: 38000, img: img('photo-1591195853828-11db59a44f6b'), tag: '', rating: 4.7, colors: ['Sand', 'Sage'] },
+  { id: 35, name: 'Ballet Flats', cat: 'Shoes', price: 27600, old: 35000, img: img('photo-1525966222134-fcfa99b8ae77'), tag: 'New', rating: 4.8, colors: ['Blush', 'Black'] },
+  { id: 36, name: 'Silk Scarf — Ankara Print', cat: 'Accessories', price: 15400, old: 20000, img: img('photo-1601924994987-69e26d50dc26'), tag: 'Lagos × Houston', rating: 4.9, colors: ['Sunset', 'Ocean'] },
+]
+SEED.push(...EXTRA)
+
 export const CATS = ['All', 'Women', 'Men', 'Shoes', 'Accessories']
 export const SIZES = ['XS', 'S', 'M', 'L', 'XL']
 export const USD_RATE = 1550
@@ -42,7 +71,7 @@ export const WA = '2348055246808'
 
 export function StoreHome() {
   const [products, setProducts] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('vt-products')) || SEED } catch { return SEED }
+    try { return JSON.parse(localStorage.getItem('vt-products-v2')) || SEED } catch { return SEED }
   })
   const [cat, setCat] = useState('All')
   const [query, setQuery] = useState('')
@@ -73,7 +102,7 @@ export function StoreHome() {
   useEffect(() => { const t = setTimeout(() => setLoading(false), 900); return () => clearTimeout(t) }, [])
 
   useEffect(() => { localStorage.setItem('vt-cart', JSON.stringify(cart)) }, [cart])
-  useEffect(() => { localStorage.setItem('vt-products', JSON.stringify(products)) }, [products])
+  useEffect(() => { localStorage.setItem('vt-products-v2', JSON.stringify(products)) }, [products])
   useEffect(() => { localStorage.setItem('vt-orders', JSON.stringify(orders)) }, [orders])
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 2600); return () => clearTimeout(t) }, [toast])
 
