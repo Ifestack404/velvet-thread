@@ -5,7 +5,7 @@
  * Progress, Alert, Tabs, Accordion, Checkbox, RadioGroup, Switch, Slider,
  * Select, Breadcrumb, Pagination, Table, Tooltip, DropdownMenu, Dialog, Sheet.
  */
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { cva } from 'class-variance-authority'
 import { cn } from '../../lib/utils.js'
 
@@ -355,5 +355,56 @@ export function DropdownMenu({ label, items, onSelect }) {
         </span>
       )}
     </span>
+  )
+}
+
+/** shadcn/ui Carousel pattern (embla-style API, dependency-free engine). */
+export function Carousel({ children, className, autoPlay = 0, showArrows = true, showDots = true }) {
+  const trackId = useId().replace(/:/g, '')
+  const trackRef = trackId
+  const [index, setIndex] = useState(0)
+  const count = Array.isArray(children) ? children.length : 1
+  const go = (i) => {
+    const next = ((i % count) + count) % count
+    setIndex(next)
+    const el = document.getElementById(trackRef)
+    if (el) el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' })
+  }
+  useEffect(() => {
+    if (!autoPlay) return
+    const t = setInterval(() => setIndex((v) => {
+      const next = (v + 1) % count
+      const el = document.getElementById(trackRef)
+      if (el) el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' })
+      return next
+    }), autoPlay)
+    return () => clearInterval(t)
+  })
+  return (
+    <div className={cn('relative', className)} role="region" aria-roledescription="carousel">
+      <div id={trackRef} className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {(Array.isArray(children) ? children : [children]).map((child, i) => (
+          <div key={i} className="min-w-0 shrink-0 grow-0 basis-full snap-center" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${count}`}>
+            {child}
+          </div>
+        ))}
+      </div>
+      {showArrows && count > 1 && (
+        <>
+          <button aria-label="Previous slide" onClick={() => go(index - 1)}
+            className="absolute left-4 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border bg-background/90 text-xl shadow backdrop-blur transition hover:bg-background">‹</button>
+          <button aria-label="Next slide" onClick={() => go(index + 1)}
+            className="absolute right-4 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border bg-background/90 text-xl shadow backdrop-blur transition hover:bg-background">›</button>
+        </>
+      )}
+      {showDots && count > 1 && (
+        <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-2">
+          {Array.from({ length: count }).map((_, i) => (
+            <button key={i} aria-label={`Go to slide ${i + 1}`} onClick={() => go(i)}
+              className={cn('h-2.5 rounded-full transition-all', i === index ? 'w-8 bg-white' : 'w-2.5 bg-white/50')} />
+          ))}
+        </div>
+      )}
+    </div>
   )
 }

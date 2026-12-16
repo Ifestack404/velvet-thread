@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   Accordion, Alert, Avatar, Badge, Breadcrumb, Button, Card, CardContent,
-  CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, DropdownMenu,
+  CardDescription, CardFooter, CardHeader, CardTitle, Carousel, Checkbox, DropdownMenu,
   Input, Label, Pagination, Progress, RadioGroup, Select, Separator, Skeleton,
   Slider, Switch, Table, Tabs, Textarea, Tooltip,
 } from './components/ui/index.jsx'
@@ -173,7 +173,18 @@ export function StoreHome() {
       </header>
 
       <section className="hero">
-        <img src={img('photo-1490481651871-ab68de25d43d')} alt="Fashion editorial" />
+        <div className="hero-carousel">
+          <Carousel autoPlay={4500} showDots={false}>
+            {[
+              ['photo-1490481651871-ab68de25d43d', 'New season editorial'],
+              ['photo-1483985988355-763728e1935b', 'Weekend edit'],
+              ['photo-1445205170230-053b83016050', 'The collection rail'],
+              ['photo-1515886657613-9f3515b0c78f', 'City muse'],
+            ].map(([id, alt]) => (
+              <img key={id} src={img(id)} alt={alt} className="hero-slide" />
+            ))}
+          </Carousel>
+        </div>
         <div className="hero-copy">
           <p className="eyebrow">New season · Houston ↔ Lagos → Worldwide</p>
           <h1>Wear the<br /><em>moment.</em></h1>
@@ -187,6 +198,18 @@ export function StoreHome() {
       </section>
 
       <div className="marquee"><div>{Array(2).fill('NEW DROP ✦ ANKARA FUSION ✦ FREE DELIVERY OVER ₦75K ✦ PAYSTACK SECURE ✦ ').join('')}</div></div>
+
+      <section className="shop" style={{ paddingBottom: 0 }}>
+        <div className="shop-head"><h2>Bestsellers</h2><a className="btn ghost-dark" href="/shop">Shop all 36 styles →</a></div>
+        <Carousel className="mt-6" autoPlay={5000}>
+          {products.filter(p => p.rating >= 4.9).slice(0, 6).map(p => (
+            <a key={p.id} href={`/product/${p.id}`} className="best-slide">
+              <img src={p.img} alt={p.name} loading="lazy" />
+              <span className="best-copy"><b>{p.name}</b><small>{p.cat} · ★ {p.rating} · {naira(p.price)}</small></span>
+            </a>
+          ))}
+        </Carousel>
+      </section>
 
       <main id="shop" className="shop">
         <Breadcrumb items={['Home', 'Shop', cat]} />
