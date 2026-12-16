@@ -205,7 +205,7 @@ function totals(cart, promoApplied) {
 export function CartPage() {
   const [cart, setCart] = useCart()
   const [promo, setPromo] = useState('')
-  const [applied, setApplied] = useState(false)
+  const [applied, setApplied] = useState(() => { try { return localStorage.getItem('vt-promo') === 'STACK10' } catch { return false } })
   const t = totals(cart, applied)
   return (
     <Layout><main className="shop">
@@ -237,7 +237,7 @@ export function CartPage() {
             <Progress value={((t.subtotal - t.discount) / 75000) * 100} />
             <div className="promo">
               <Input placeholder="Promo code (STACK10)" value={promo} onChange={e => setPromo(e.target.value)} />
-              <Button variant="secondary" onClick={() => setApplied(promo.trim().toUpperCase() === 'STACK10')}>Apply</Button>
+              <Button variant="secondary" onClick={() => { const ok = promo.trim().toUpperCase() === 'STACK10'; setApplied(ok); try { ok ? localStorage.setItem('vt-promo', 'STACK10') : localStorage.removeItem('vt-promo') } catch {} }}>Apply</Button>
             </div>
             <div className="totals">
               <p><span>Subtotal</span><b>{naira(t.subtotal)}</b></p>
@@ -262,7 +262,7 @@ export function CheckoutPage() {
   const [orders, setOrders] = useOrders()
   const [form, setForm] = useState({ name: '', phone: '', address: '', city: 'Lagos, Nigeria', note: '' })
   const [done, setDone] = useState(null)
-  const t = totals(cart, false)
+  const t = totals(cart, (() => { try { return localStorage.getItem('vt-promo') === 'STACK10' } catch { return false } })())
   const place = (method) => {
     const order = { ref: 'VT-' + Math.random().toString(36).slice(2, 8).toUpperCase(), items: cart, total: t.total, method, customer: form, status: 'Confirmed', date: new Date().toLocaleString() }
     setOrders(prev => [order, ...prev]); setDone(order); setCart([])
@@ -303,6 +303,7 @@ export function CheckoutPage() {
             <Separator className="my-4" />
             <div className="totals">
               <p><span>Subtotal</span><b>{naira(t.subtotal)}</b></p>
+              {t.discount > 0 && <p><span>STACK10 discount</span><b>-{naira(t.discount)}</b></p>}
               <p><span>Delivery</span><b>{t.delivery === 0 ? 'FREE' : naira(t.delivery)}</b></p>
               <p className="grand"><span>Total</span><b>{naira(t.total)}</b></p>
             </div>
