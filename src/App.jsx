@@ -6,9 +6,9 @@ import {
   Slider, Switch, Table, Tabs, Textarea, Tooltip,
 } from './components/ui/index.jsx'
 
-const img = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`
+export const img = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`
 
-const SEED = [
+export const SEED = [
   { id: 1, name: 'Scarlet Slip Dress', cat: 'Women', price: 48500, old: 62000, img: img('photo-1595777457583-95e059d581b8'), tag: 'Bestseller', rating: 4.9, colors: ['Scarlet', 'Black', 'Champagne'] },
   { id: 2, name: 'Oversized Denim Jacket', cat: 'Men', price: 39800, old: 52000, img: img('photo-1591047139829-d91aecb6caea'), tag: 'New', rating: 4.8, colors: ['Indigo', 'Washed black'] },
   { id: 3, name: 'Essential White Tee — 3 Pack', cat: 'Men', price: 18500, old: 24000, img: img('photo-1521572163474-6864f9cf17ab'), tag: 'Bestseller', rating: 4.9, colors: ['White', 'Black', 'Grey'] },
@@ -22,12 +22,12 @@ const SEED = [
   { id: 11, name: 'Minimal Court Sneakers', cat: 'Shoes', price: 44900, old: 56000, img: img('photo-1608231387042-66d1773070a5'), tag: '', rating: 4.8, colors: ['White', 'Sand'] },
   { id: 12, name: 'Canvas Weekender Bag', cat: 'Accessories', price: 41200, old: 50000, img: img('photo-1553062407-98eeb64c6a62'), tag: 'Bestseller', rating: 4.9, colors: ['Brown', 'Olive'] },
 ]
-const CATS = ['All', 'Women', 'Men', 'Shoes', 'Accessories']
-const SIZES = ['XS', 'S', 'M', 'L', 'XL']
-const naira = (n) => '₦' + n.toLocaleString('en-NG')
-const WA = '2348055246808'
+export const CATS = ['All', 'Women', 'Men', 'Shoes', 'Accessories']
+export const SIZES = ['XS', 'S', 'M', 'L', 'XL']
+export const naira = (n) => '₦' + n.toLocaleString('en-NG')
+export const WA = '2348055246808'
 
-export default function App() {
+export function StoreHome() {
   const [products, setProducts] = useState(() => {
     try { return JSON.parse(localStorage.getItem('vt-products')) || SEED } catch { return SEED }
   })
@@ -114,15 +114,18 @@ export default function App() {
     <div className="app">
       <div className="topbar">Free Lagos delivery over ₦75,000 · Use code <b>STACK10</b> for 10% off</div>
       <header className="nav">
-        <a className="logo" href="#">VELVET<span>THREAD</span></a>
+        <a className="logo" href="/">VELVET<span>THREAD</span></a>
         <nav className="links">
-          {CATS.slice(1).map(c => <button key={c} onClick={() => { setCat(c); document.getElementById('shop').scrollIntoView({ behavior: 'smooth' }) }}>{c}</button>)}
-          <button onClick={() => setAdmin(v => !v)}>Admin</button>
+          {CATS.slice(1).map(c => <a key={c} href={`/shop?cat=${c}`}>{c}</a>)}
+          <a href="/lookbook">Lookbook</a>
+          <a href="/about">About</a>
+          <a href="/track">Track order</a>
+          <a href="/admin">Admin</a>
         </nav>
         <div className="nav-actions">
           <input placeholder="Search styles…" value={query} onChange={e => setQuery(e.target.value)} />
-          <button className="icon-btn" aria-label="Wishlist">♡ {wish.length || ''}</button>
-          <button className="bag-btn" onClick={() => setDrawer(true)}>Bag ({cartCount})</button>
+          <a className="icon-btn" href="/wishlist" aria-label="Wishlist">♡ {wish.length || ''}</a>
+          <a className="bag-btn" href="/cart">Bag ({cartCount})</a>
         </div>
       </header>
 
@@ -424,5 +427,29 @@ export default function App() {
       {toast && <div className="toast">{toast}</div>}
       <button className="sticky-bag" onClick={() => setDrawer(true)}>🛍 Bag ({cartCount}){subtotal > 0 ? ` · ${naira(subtotal)}` : ''}</button>
     </div>
+  )
+}
+
+
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { ShopPage, ProductPage, CartPage, CheckoutPage, AdminPage, AboutPage, LookbookPage, WishlistPage, TrackPage, NotFoundPage } from './pages.jsx'
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<StoreHome />} />
+        <Route path="/shop" element={<ShopPage />} />
+        <Route path="/product/:id" element={<ProductPage />} />
+        <Route path="/cart" element={<CartPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/admin" element={<AdminPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/lookbook" element={<LookbookPage />} />
+        <Route path="/wishlist" element={<WishlistPage />} />
+        <Route path="/track" element={<TrackPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
