@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { CATS, SEED, SIZES, WA, img, naira } from './App.jsx'
+import { CATS, CurrencyToggle, SEED, SIZES, WA, img, naira } from './App.jsx'
 import {
   Accordion, Alert, Avatar, Badge, Breadcrumb, Button, Card, CardContent,
   CardDescription, CardHeader, CardTitle, Checkbox, Input, Label, Pagination,
@@ -24,7 +24,7 @@ export function Layout({ children }) {
   const count = cart.reduce((s, i) => s + i.qty, 0)
   return (
     <div className="app">
-      <div className="topbar">Free Lagos delivery over ₦75,000 · Use code <b>STACK10</b> for 10% off</div>
+      <div className="topbar">Free delivery: Lagos over ₦75,000 · US over $75 · Use code <b>STACK10</b> for 10% off</div>
       <header className="nav">
         <Link className="logo" to="/">VELVET<span>THREAD</span></Link>
         <nav className="links">
@@ -36,13 +36,14 @@ export function Layout({ children }) {
           <Link to="/admin">Admin</Link>
         </nav>
         <div className="nav-actions">
+          <CurrencyToggle />
           <Link className="icon-btn" to="/wishlist" aria-label="Wishlist">♡</Link>
           <Link className="bag-btn" to="/cart">Bag ({count})</Link>
         </div>
       </header>
       {children}
       <footer>
-        <div><b>VELVET THREAD</b><p>Lagos fashion, delivered worldwide.</p></div>
+        <div><b>VELVET THREAD</b><p>American–Nigerian fashion, delivered worldwide.</p></div>
         <nav className="flex flex-wrap gap-4">
           <Link to="/shop">Shop</Link><Link to="/lookbook">Lookbook</Link>
           <Link to="/about">About</Link><Link to="/track">Track order</Link>
@@ -121,7 +122,7 @@ export function ShopPage() {
         <Card className="mt-6"><CardContent className="grid gap-6 pt-6 md:grid-cols-3">
           <div><Label>Max price</Label><div className="mt-3"><Slider value={maxPrice} min={15000} max={100000} onChange={setMaxPrice} format={naira} /></div></div>
           <Checkbox id="shop-sale" checked={saleOnly} onChange={setSaleOnly} label="On sale only" />
-          <Alert title={`${visible.length} styles`}>Free Lagos delivery over ₦75,000 · STACK10 = 10% off.</Alert>
+          <Alert title={`${visible.length} styles`}>Free delivery: Lagos over ₦75,000 · US over $75 · STACK10 = 10% off.</Alert>
         </CardContent></Card>
         <div className="grid">
           {visible.slice((page - 1) * 8, page * 8).map(p => <ProductCard key={p.id} p={p} />)}
@@ -181,7 +182,7 @@ export function ProductPage() {
             </Button>
             <Separator className="my-8" />
             <Accordion items={[
-              { title: 'Delivery & returns', body: 'Lagos 24–48h, nationwide 2–4 days. Free 7-day size exchange with pickup.' },
+              { title: 'Delivery & returns', body: 'Lagos 24–48h · US 3–5 business days · Nigeria nationwide 2–4 days. Free 7-day size exchange with pickup.' },
               { title: 'Fabric & care', body: 'Premium breathable fabric. Cold wash, hang dry, cool iron.' },
               { title: 'Size guide', body: 'True to size. Between sizes? Size up for a relaxed fit.' },
             ]} />
@@ -259,7 +260,7 @@ export function CartPage() {
 export function CheckoutPage() {
   const [cart, setCart] = useCart()
   const [orders, setOrders] = useOrders()
-  const [form, setForm] = useState({ name: '', phone: '', address: '', city: 'Lagos', note: '' })
+  const [form, setForm] = useState({ name: '', phone: '', address: '', city: 'Lagos, Nigeria', note: '' })
   const [done, setDone] = useState(null)
   const t = totals(cart, false)
   const place = (method) => {
@@ -291,11 +292,11 @@ export function CheckoutPage() {
             <div><Label>Delivery address</Label><Input required className="mt-2" value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} /></div>
             <div><Label>City</Label>
               <Select className="mt-2 w-full" value={form.city} onChange={e => setForm({ ...form, city: e.target.value })}>
-                {['Lagos', 'Abuja', 'Port Harcourt', 'Ibadan', 'Kano', 'Other'].map(c => <option key={c}>{c}</option>)}
+                {['Lagos, Nigeria', 'Abuja, Nigeria', 'Houston, USA', 'New York, USA', 'Atlanta, USA', 'Los Angeles, USA', 'Port Harcourt, Nigeria', 'Other'].map(c => <option key={c}>{c}</option>)}
               </Select></div>
             <div><Label>Order note (optional)</Label><Textarea className="mt-2" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
-            <Button type="submit" size="lg">Pay {naira(t.total)} with Paystack</Button>
-            <Button type="button" variant="outline" size="lg" onClick={() => place('Pay on delivery')}>Pay on delivery (Lagos)</Button>
+            <Button type="submit" size="lg">Pay {naira(t.total)} — Card / Paystack</Button>
+            <Button type="button" variant="outline" size="lg" onClick={() => place('Pay on delivery')}>Pay on delivery (Lagos) / COD where available</Button>
           </form>
           <Card><CardHeader><CardTitle>Summary</CardTitle></CardHeader><CardContent>
             {cart.map(i => <p key={i.key} className="flex justify-between py-1 text-sm"><span>{i.name} ×{i.qty}</span><b>{naira(i.price * i.qty)}</b></p>)}
@@ -371,13 +372,13 @@ export function AboutPage() {
     <Layout>
       <section className="hero" style={{ minHeight: '52vh' }}>
         <img src={img('photo-1441984904996-e0b6ba687e04')} alt="Velvet Thread store" />
-        <div className="hero-copy"><p className="eyebrow">Our story</p><h1 style={{ fontSize: 'clamp(42px,7vw,76px)' }}>Lagos-born.<br /><em>World-worn.</em></h1></div>
+        <div className="hero-copy"><p className="eyebrow">Our story</p><h1 style={{ fontSize: 'clamp(42px,7vw,76px)' }}>Houston × Lagos-born.<br /><em>World-worn.</em></h1></div>
       </section>
       <main className="shop">
         <div className="grid gap-8 md:grid-cols-3">
           {[['The craft', 'Small-batch pieces, premium fabrics, tailoring that respects the body wearing it.'],
             ['The promise', 'Honest prices, fast tracked delivery, and size exchanges without drama.'],
-            ['The future', 'Ankara fusion, global shipping, and a store experience built like a product.'],
+            ['The future', 'Ankara fusion meets American streetwear, global shipping, and a store experience built like a product.'],
           ].map(([t, b]) => <Card key={t}><CardHeader><CardTitle>{t}</CardTitle></CardHeader><CardContent><p className="text-sm leading-relaxed text-muted-foreground">{b}</p></CardContent></Card>)}
         </div>
         <Separator className="my-10" />

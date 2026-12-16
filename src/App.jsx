@@ -16,7 +16,7 @@ export const SEED = [
   { id: 5, name: 'Ivory Evening Gown', cat: 'Women', price: 96000, old: 120000, img: img('photo-1496747611176-843222e1e57c'), tag: 'Limited', rating: 5.0, colors: ['Ivory', 'Blush'] },
   { id: 6, name: 'Street Runner Sneakers', cat: 'Shoes', price: 56700, old: 71000, img: img('photo-1549298916-b41d501d3772'), tag: 'Hot', rating: 4.9, colors: ['Red/White', 'All black'] },
   { id: 7, name: 'Structured Leather Tote', cat: 'Accessories', price: 73500, old: null, img: img('photo-1584917865442-de89df76afd3'), tag: 'New', rating: 4.8, colors: ['Tan', 'Black', 'Cream'] },
-  { id: 8, name: 'Ankara Fusion Blazer', cat: 'Women', price: 52900, old: 68000, img: img('photo-1529139574466-a303027c1d8b'), tag: 'Lagos made', rating: 4.9, colors: ['Sunset print', 'Ocean print'] },
+  { id: 8, name: 'Ankara Fusion Blazer', cat: 'Women', price: 52900, old: 68000, img: img('photo-1529139574466-a303027c1d8b'), tag: 'Lagos × Houston', rating: 4.9, colors: ['Sunset print', 'Ocean print'] },
   { id: 9, name: 'Classic Oxford Shirt', cat: 'Men', price: 26400, old: 33000, img: img('photo-1596755094514-f87e34085b2c'), tag: '', rating: 4.7, colors: ['White', 'Sky', 'Pink'] },
   { id: 10, name: 'Pleated Midi Skirt', cat: 'Women', price: 31700, old: null, img: img('photo-1487222477894-8943e31ef7b2'), tag: 'New', rating: 4.8, colors: ['Emerald', 'Black'] },
   { id: 11, name: 'Minimal Court Sneakers', cat: 'Shoes', price: 44900, old: 56000, img: img('photo-1608231387042-66d1773070a5'), tag: '', rating: 4.8, colors: ['White', 'Sand'] },
@@ -24,7 +24,20 @@ export const SEED = [
 ]
 export const CATS = ['All', 'Women', 'Men', 'Shoes', 'Accessories']
 export const SIZES = ['XS', 'S', 'M', 'L', 'XL']
-export const naira = (n) => '₦' + n.toLocaleString('en-NG')
+export const USD_RATE = 1550
+export const currency = () => { try { return localStorage.getItem('vt-currency') || 'NGN' } catch { return 'NGN' } }
+export const naira = (n) => currency() === 'USD'
+  ? '$' + Math.max(1, Math.round(n / USD_RATE)).toLocaleString('en-US')
+  : '₦' + n.toLocaleString('en-NG')
+export function CurrencyToggle() {
+  const cur = currency()
+  return (
+    <button className="icon-btn" aria-label="Switch currency"
+      onClick={() => { localStorage.setItem('vt-currency', cur === 'USD' ? 'NGN' : 'USD'); window.location.reload() }}>
+      {cur === 'USD' ? '$ USD' : '₦ NGN'}
+    </button>
+  )
+}
 export const WA = '2348055246808'
 
 export function StoreHome() {
@@ -48,7 +61,7 @@ export function StoreHome() {
   const [admin, setAdmin] = useState(false)
   const [orders, setOrders] = useState(() => { try { return JSON.parse(localStorage.getItem('vt-orders')) || [] } catch { return [] } })
   const [toast, setToast] = useState('')
-  const [form, setForm] = useState({ name: '', phone: '', address: '', city: 'Lagos' })
+  const [form, setForm] = useState({ name: '', phone: '', address: '', city: 'Lagos, Nigeria' })
   const [newProduct, setNewProduct] = useState({ name: '', price: '', cat: 'Women' })
   const [tab, setTab] = useState('all')
   const [maxPrice, setMaxPrice] = useState(100000)
@@ -112,7 +125,7 @@ export function StoreHome() {
 
   return (
     <div className="app">
-      <div className="topbar">Free Lagos delivery over ₦75,000 · Use code <b>STACK10</b> for 10% off</div>
+      <div className="topbar">Free delivery: Lagos over ₦75,000 · US over $75 · Use code <b>STACK10</b> for 10% off</div>
       <header className="nav">
         <a className="logo" href="/">VELVET<span>THREAD</span></a>
         <nav className="links">
@@ -124,6 +137,7 @@ export function StoreHome() {
         </nav>
         <div className="nav-actions">
           <input placeholder="Search styles…" value={query} onChange={e => setQuery(e.target.value)} />
+          <CurrencyToggle />
           <a className="icon-btn" href="/wishlist" aria-label="Wishlist">♡ {wish.length || ''}</a>
           <a className="bag-btn" href="/cart">Bag ({cartCount})</a>
         </div>
@@ -132,14 +146,14 @@ export function StoreHome() {
       <section className="hero">
         <img src={img('photo-1490481651871-ab68de25d43d')} alt="Fashion editorial" />
         <div className="hero-copy">
-          <p className="eyebrow">New season · Lagos → Worldwide</p>
+          <p className="eyebrow">New season · Houston ↔ Lagos → Worldwide</p>
           <h1>Wear the<br /><em>moment.</em></h1>
-          <p>Statement pieces, honest prices, delivered fast. Pay with Paystack, transfer, or order on WhatsApp.</p>
+          <p>Statement pieces, honest prices, delivered fast. Pay with card, Paystack, transfer, or order on WhatsApp.</p>
           <div className="hero-ctas">
             <a href="#shop" className="btn primary">Shop the drop</a>
             <button className="btn ghost" onClick={() => { setCat('Women'); document.getElementById('shop').scrollIntoView({ behavior: 'smooth' }) }}>Women's edit</button>
           </div>
-          <div className="hero-stats"><span><b>4.9★</b> rated</span><span><b>24–48h</b> Lagos delivery</span><span><b>7-day</b> easy returns</span></div>
+          <div className="hero-stats"><span><b>4.9★</b> rated</span><span><b>24–48h</b> US & Lagos delivery</span><span><b>7-day</b> easy returns</span></div>
         </div>
       </section>
 
@@ -189,7 +203,7 @@ export function StoreHome() {
               <div className="mt-3"><RadioGroup name="fit" options={['Slim', 'Regular', 'Oversized']} value={fit} onChange={setFit} /></div>
             </div>
             <Alert title="STACK10 is live">
-              10% off your first order, plus free Lagos delivery over ₦75,000.
+              10% off your first order, plus free US & Lagos delivery over ₦75,000.
             </Alert>
           </CardContent>
         </Card>
@@ -229,14 +243,14 @@ export function StoreHome() {
       </main>
 
       <section className="perks">
-        <div><b>🚚 Fast delivery</b><p>Lagos 24–48h, nationwide 2–4 days, tracked by SMS/WhatsApp.</p></div>
-        <div><b>🔒 Secure payment</b><p>Paystack card & transfer, or pay on delivery within Lagos.</p></div>
+        <div><b>🚚 Fast delivery</b><p>Lagos 24–48h · US 3–5 business days · Nigeria nationwide 2–4 days, tracked by SMS/WhatsApp.</p></div>
+        <div><b>🔒 Secure payment</b><p>Paystack card & transfer, or pay on delivery in Lagos (US: card checkout).</p></div>
         <div><b>↩️ Easy returns</b><p>7-day size exchange, no questions, pickup arranged for you.</p></div>
         <div><b>💬 WhatsApp support</b><p>Real human styling help, 8am–10pm daily.</p></div>
       </section>
 
       <section className="shop" style={{ paddingTop: 10 }}>
-        <h2>Loved in Lagos</h2>
+        <h2>Loved in Houston & Lagos</h2>
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))' }}>
           {[
             ['Adaeze O.', 'AO', 'The Ankara blazer sold out my pop-up. Quality is serious, delivery was next day.'],
@@ -258,8 +272,8 @@ export function StoreHome() {
         <Separator className="my-10" />
         <h2>Questions</h2>
         <Accordion items={[
-          { title: 'How fast is delivery?', body: 'Lagos 24–48 hours, nationwide 2–4 working days. Every order gets WhatsApp tracking updates.' },
-          { title: 'Can I pay on delivery?', body: 'Yes, within Lagos. Elsewhere, pay securely with Paystack card or transfer at checkout.' },
+          { title: 'How fast is delivery?', body: 'Lagos 24–48 hours · US 3–5 business days · Nigeria nationwide 2–4 days. Every order gets WhatsApp tracking updates.' },
+          { title: 'Can I pay on delivery?', body: 'Yes, in Lagos (US: card checkout). Elsewhere, pay securely with Paystack card or transfer at checkout.' },
           { title: 'What if my size is wrong?', body: 'Free size exchange within 7 days — message us on WhatsApp and we arrange pickup.' },
           { title: 'Do you sell wholesale?', body: 'Yes. Boutiques get tiered pricing from 20 pieces. Chat with us for the wholesale list.' },
         ]} />
@@ -320,7 +334,7 @@ export function StoreHome() {
       )}
 
       <footer>
-        <div><b>VELVET THREAD</b><p>Lagos fashion, delivered worldwide.</p></div>
+        <div><b>VELVET THREAD</b><p>American–Nigerian fashion, delivered worldwide.</p></div>
         <p className="concept">Concept store built by <a href="https://ifeoluwaportfolio-ten.vercel.app/" target="_blank" rel="noreferrer">IFE STACK</a> — want one for your brand? <a href={`https://wa.me/${WA}`} target="_blank" rel="noreferrer">Chat on WhatsApp</a></p>
       </footer>
 
@@ -399,10 +413,10 @@ export function StoreHome() {
             <input required placeholder="Phone / WhatsApp" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} />
             <input required placeholder="Delivery address" value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} />
             <select value={form.city} onChange={e => setForm({ ...form, city: e.target.value })}>
-              {['Lagos', 'Abuja', 'Port Harcourt', 'Ibadan', 'Kano', 'Other'].map(c => <option key={c}>{c}</option>)}
+              {['Lagos, Nigeria', 'Abuja, Nigeria', 'Houston, USA', 'New York, USA', 'Atlanta, USA', 'Los Angeles, USA', 'Port Harcourt, Nigeria', 'Other'].map(c => <option key={c}>{c}</option>)}
             </select>
             <button className="btn primary full">Pay {naira(total)} with Paystack</button>
-            <button type="button" className="btn ghost-dark full" onClick={() => placeOrder('Pay on delivery')}>Pay on delivery (Lagos)</button>
+            <button type="button" className="btn ghost-dark full" onClick={() => placeOrder('Pay on delivery')}>Pay on delivery (Lagos) / COD where available</button>
           </form>
         </div>
       )}
