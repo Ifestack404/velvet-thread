@@ -1,0 +1,306 @@
+import { useEffect, useMemo, useState } from 'react'
+
+const img = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`
+
+const SEED = [
+  { id: 1, name: 'Scarlet Slip Dress', cat: 'Women', price: 48500, old: 62000, img: img('photo-1595777457583-95e059d581b8'), tag: 'Bestseller', rating: 4.9, colors: ['Scarlet', 'Black', 'Champagne'] },
+  { id: 2, name: 'Oversized Denim Jacket', cat: 'Men', price: 39800, old: 52000, img: img('photo-1591047139829-d91aecb6caea'), tag: 'New', rating: 4.8, colors: ['Indigo', 'Washed black'] },
+  { id: 3, name: 'Essential White Tee — 3 Pack', cat: 'Men', price: 18500, old: 24000, img: img('photo-1521572163474-6864f9cf17ab'), tag: 'Bestseller', rating: 4.9, colors: ['White', 'Black', 'Grey'] },
+  { id: 4, name: 'Slim Indigo Jeans', cat: 'Men', price: 34200, old: null, img: img('photo-1542272604-787c3835535d'), tag: '', rating: 4.7, colors: ['Indigo', 'Black'] },
+  { id: 5, name: 'Ivory Evening Gown', cat: 'Women', price: 96000, old: 120000, img: img('photo-1496747611176-843222e1e57c'), tag: 'Limited', rating: 5.0, colors: ['Ivory', 'Blush'] },
+  { id: 6, name: 'Street Runner Sneakers', cat: 'Shoes', price: 56700, old: 71000, img: img('photo-1549298916-b41d501d3772'), tag: 'Hot', rating: 4.9, colors: ['Red/White', 'All black'] },
+  { id: 7, name: 'Structured Leather Tote', cat: 'Accessories', price: 73500, old: null, img: img('photo-1584917865442-de89df76afd3'), tag: 'New', rating: 4.8, colors: ['Tan', 'Black', 'Cream'] },
+  { id: 8, name: 'Ankara Fusion Blazer', cat: 'Women', price: 52900, old: 68000, img: img('photo-1529139574466-a303027c1d8b'), tag: 'Lagos made', rating: 4.9, colors: ['Sunset print', 'Ocean print'] },
+  { id: 9, name: 'Classic Oxford Shirt', cat: 'Men', price: 26400, old: 33000, img: img('photo-1596755094514-f87e34085b2c'), tag: '', rating: 4.7, colors: ['White', 'Sky', 'Pink'] },
+  { id: 10, name: 'Pleated Midi Skirt', cat: 'Women', price: 31700, old: null, img: img('photo-1487222477894-8943e31ef7b2'), tag: 'New', rating: 4.8, colors: ['Emerald', 'Black'] },
+  { id: 11, name: 'Minimal Court Sneakers', cat: 'Shoes', price: 44900, old: 56000, img: img('photo-1608231387042-66d1773070a5'), tag: '', rating: 4.8, colors: ['White', 'Sand'] },
+  { id: 12, name: 'Canvas Weekender Bag', cat: 'Accessories', price: 41200, old: 50000, img: img('photo-1553062407-98eeb64c6a62'), tag: 'Bestseller', rating: 4.9, colors: ['Brown', 'Olive'] },
+]
+const CATS = ['All', 'Women', 'Men', 'Shoes', 'Accessories']
+const SIZES = ['XS', 'S', 'M', 'L', 'XL']
+const naira = (n) => '₦' + n.toLocaleString('en-NG')
+const WA = '2348055246808'
+
+export default function App() {
+  const [products, setProducts] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('vt-products')) || SEED } catch { return SEED }
+  })
+  const [cat, setCat] = useState('All')
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState('featured')
+  const [cart, setCart] = useState(() => { try { return JSON.parse(localStorage.getItem('vt-cart')) || [] } catch { return [] } })
+  const [wish, setWish] = useState([])
+  const [quick, setQuick] = useState(null)
+  const [size, setSize] = useState('M')
+  const [color, setColor] = useState('')
+  const [qty, setQty] = useState(1)
+  const [drawer, setDrawer] = useState(false)
+  const [checkout, setCheckout] = useState(false)
+  const [promo, setPromo] = useState('')
+  const [promoApplied, setPromoApplied] = useState(false)
+  const [order, setOrder] = useState(null)
+  const [admin, setAdmin] = useState(false)
+  const [orders, setOrders] = useState(() => { try { return JSON.parse(localStorage.getItem('vt-orders')) || [] } catch { return [] } })
+  const [toast, setToast] = useState('')
+  const [form, setForm] = useState({ name: '', phone: '', address: '', city: 'Lagos' })
+  const [newProduct, setNewProduct] = useState({ name: '', price: '', cat: 'Women' })
+
+  useEffect(() => { localStorage.setItem('vt-cart', JSON.stringify(cart)) }, [cart])
+  useEffect(() => { localStorage.setItem('vt-products', JSON.stringify(products)) }, [products])
+  useEffect(() => { localStorage.setItem('vt-orders', JSON.stringify(orders)) }, [orders])
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 2600); return () => clearTimeout(t) }, [toast])
+
+  const visible = useMemo(() => {
+    let list = products.filter(p => (cat === 'All' || p.cat === cat) && p.name.toLowerCase().includes(query.toLowerCase()))
+    if (sort === 'low') list = [...list].sort((a, b) => a.price - b.price)
+    if (sort === 'high') list = [...list].sort((a, b) => b.price - a.price)
+    if (sort === 'rating') list = [...list].sort((a, b) => b.rating - a.rating)
+    return list
+  }, [products, cat, query, sort])
+
+  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0)
+  const discount = promoApplied ? Math.round(subtotal * 0.1) : 0
+  const delivery = subtotal === 0 || subtotal - discount >= 75000 ? 0 : 3500
+  const total = subtotal - discount + delivery
+  const cartCount = cart.reduce((s, i) => s + i.qty, 0)
+
+  const addToCart = (p, sz = 'M', col = p.colors?.[0] || 'Standard', q = 1) => {
+    const key = `${p.id}-${sz}-${col}`
+    setCart(prev => {
+      const found = prev.find(i => i.key === key)
+      if (found) return prev.map(i => i.key === key ? { ...i, qty: i.qty + q } : i)
+      return [...prev, { key, id: p.id, name: p.name, price: p.price, img: p.img, size: sz, color: col, qty: q }]
+    })
+    setToast(`Added ${p.name} (${sz}) to bag`)
+    setDrawer(true)
+  }
+
+  const placeOrder = (method) => {
+    const ref = 'VT-' + Math.random().toString(36).slice(2, 8).toUpperCase()
+    const newOrder = { ref, items: cart, total, method, customer: form, status: 'Confirmed', date: new Date().toLocaleString() }
+    setOrders(prev => [newOrder, ...prev])
+    setOrder(newOrder)
+    setCart([]); setCheckout(false); setDrawer(false)
+  }
+
+  const waOrder = () => {
+    const lines = cart.map(i => `• ${i.name} (${i.size}, ${i.color}) x${i.qty} — ${naira(i.price * i.qty)}`).join('\n')
+    const text = encodeURIComponent(`Hello VELVET THREAD, I want to order:\n${lines}\nTotal: ${naira(total)}`)
+    window.open(`https://wa.me/${WA}?text=${text}`, '_blank')
+  }
+
+  return (
+    <div className="app">
+      <div className="topbar">Free Lagos delivery over ₦75,000 · Use code <b>STACK10</b> for 10% off</div>
+      <header className="nav">
+        <a className="logo" href="#">VELVET<span>THREAD</span></a>
+        <nav className="links">
+          {CATS.slice(1).map(c => <button key={c} onClick={() => { setCat(c); document.getElementById('shop').scrollIntoView({ behavior: 'smooth' }) }}>{c}</button>)}
+          <button onClick={() => setAdmin(v => !v)}>Admin</button>
+        </nav>
+        <div className="nav-actions">
+          <input placeholder="Search styles…" value={query} onChange={e => setQuery(e.target.value)} />
+          <button className="icon-btn" aria-label="Wishlist">♡ {wish.length || ''}</button>
+          <button className="bag-btn" onClick={() => setDrawer(true)}>Bag ({cartCount})</button>
+        </div>
+      </header>
+
+      <section className="hero">
+        <img src={img('photo-1490481651871-ab68de25d43d')} alt="Fashion editorial" />
+        <div className="hero-copy">
+          <p className="eyebrow">New season · Lagos → Worldwide</p>
+          <h1>Wear the<br /><em>moment.</em></h1>
+          <p>Statement pieces, honest prices, delivered fast. Pay with Paystack, transfer, or order on WhatsApp.</p>
+          <div className="hero-ctas">
+            <a href="#shop" className="btn primary">Shop the drop</a>
+            <button className="btn ghost" onClick={() => { setCat('Women'); document.getElementById('shop').scrollIntoView({ behavior: 'smooth' }) }}>Women's edit</button>
+          </div>
+          <div className="hero-stats"><span><b>4.9★</b> rated</span><span><b>24–48h</b> Lagos delivery</span><span><b>7-day</b> easy returns</span></div>
+        </div>
+      </section>
+
+      <div className="marquee"><div>{Array(2).fill('NEW DROP ✦ ANKARA FUSION ✦ FREE DELIVERY OVER ₦75K ✦ PAYSTACK SECURE ✦ ').join('')}</div></div>
+
+      <main id="shop" className="shop">
+        <div className="shop-head">
+          <h2>{cat === 'All' ? 'The Collection' : cat}</h2>
+          <div className="filters">
+            {CATS.map(c => <button key={c} className={cat === c ? 'chip active' : 'chip'} onClick={() => setCat(c)}>{c}</button>)}
+            <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort products">
+              <option value="featured">Featured</option><option value="low">Price: low → high</option>
+              <option value="high">Price: high → low</option><option value="rating">Top rated</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="grid">
+          {visible.map(p => (
+            <article key={p.id} className="card">
+              <div className="card-img" onClick={() => { setQuick(p); setSize('M'); setColor(p.colors?.[0] || ''); setQty(1) }}>
+                <img src={p.img} alt={p.name} loading="lazy" />
+                {p.tag && <span className="tag">{p.tag}</span>}
+                {p.old && <span className="sale">-{Math.round((1 - p.price / p.old) * 100)}%</span>}
+                <button className="heart" aria-label="Add to wishlist" onClick={e => { e.stopPropagation(); setWish(w => w.includes(p.id) ? w.filter(x => x !== p.id) : [...w, p.id]) }}>
+                  {wish.includes(p.id) ? '♥' : '♡'}
+                </button>
+                <span className="quick-label">Quick view</span>
+              </div>
+              <div className="card-body">
+                <div><h3>{p.name}</h3><p className="meta">{p.cat} · ★ {p.rating}</p></div>
+                <p className="price">{naira(p.price)} {p.old && <s>{naira(p.old)}</s>}</p>
+              </div>
+              <button className="btn dark full" onClick={() => addToCart(p)}>Add to bag</button>
+            </article>
+          ))}
+          {visible.length === 0 && <p className="empty">No styles match that search yet.</p>}
+        </div>
+      </main>
+
+      <section className="perks">
+        <div><b>🚚 Fast delivery</b><p>Lagos 24–48h, nationwide 2–4 days, tracked by SMS/WhatsApp.</p></div>
+        <div><b>🔒 Secure payment</b><p>Paystack card & transfer, or pay on delivery within Lagos.</p></div>
+        <div><b>↩️ Easy returns</b><p>7-day size exchange, no questions, pickup arranged for you.</p></div>
+        <div><b>💬 WhatsApp support</b><p>Real human styling help, 8am–10pm daily.</p></div>
+      </section>
+
+      {admin && (
+        <section className="admin">
+          <h2>Store admin <span>(demo — data saves in your browser)</span></h2>
+          <div className="admin-grid">
+            <form onSubmit={e => {
+              e.preventDefault()
+              if (!newProduct.name || !newProduct.price) return
+              setProducts(prev => [{ id: Date.now(), name: newProduct.name, cat: newProduct.cat, price: Number(newProduct.price), old: null, img: img('photo-1445205170230-053b83016050'), tag: 'New', rating: 5.0, colors: ['Standard'] }, ...prev])
+              setNewProduct({ name: '', price: '', cat: 'Women' }); setToast('Product added to store')
+            }}>
+              <h3>Add product</h3>
+              <input placeholder="Product name" value={newProduct.name} onChange={e => setNewProduct({ ...newProduct, name: e.target.value })} />
+              <input placeholder="Price (₦)" type="number" value={newProduct.price} onChange={e => setNewProduct({ ...newProduct, price: e.target.value })} />
+              <select value={newProduct.cat} onChange={e => setNewProduct({ ...newProduct, cat: e.target.value })}>
+                {CATS.slice(1).map(c => <option key={c}>{c}</option>)}
+              </select>
+              <button className="btn primary">Add to store</button>
+            </form>
+            <div>
+              <h3>Orders ({orders.length}) · Revenue {naira(orders.reduce((s, o) => s + o.total, 0))}</h3>
+              {orders.length === 0 && <p className="meta">No orders yet — place a test order and it appears here.</p>}
+              {orders.map(o => (
+                <div key={o.ref} className="order-row">
+                  <span><b>{o.ref}</b> · {o.customer.name || 'Guest'} · {o.items.length} item(s)</span>
+                  <span>{naira(o.total)} · {o.method}</span>
+                  <select value={o.status} onChange={e => setOrders(prev => prev.map(x => x.ref === o.ref ? { ...x, status: e.target.value } : x))}>
+                    {['Confirmed', 'Packed', 'Shipped', 'Delivered'].map(s => <option key={s}>{s}</option>)}
+                  </select>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <footer>
+        <div><b>VELVET THREAD</b><p>Lagos fashion, delivered worldwide.</p></div>
+        <p className="concept">Concept store built by <a href="https://ifeoluwaportfolio-ten.vercel.app/" target="_blank" rel="noreferrer">IFE STACK</a> — want one for your brand? <a href={`https://wa.me/${WA}`} target="_blank" rel="noreferrer">Chat on WhatsApp</a></p>
+      </footer>
+
+      {quick && (
+        <div className="overlay" onClick={() => setQuick(null)}>
+          <div className="modal quick-modal" onClick={e => e.stopPropagation()}>
+            <button className="x" onClick={() => setQuick(null)}>×</button>
+            <img src={quick.img} alt={quick.name} />
+            <div className="quick-body">
+              <p className="meta">{quick.cat} · ★ {quick.rating} · In stock</p>
+              <h3>{quick.name}</h3>
+              <p className="price big">{naira(quick.price)} {quick.old && <s>{naira(quick.old)}</s>}</p>
+              <p className="desc">Premium fabric, tailored fit, made to be noticed. Free size exchange within 7 days.</p>
+              <label>Size</label>
+              <div className="row">{SIZES.map(s => <button key={s} className={size === s ? 'chip active' : 'chip'} onClick={() => setSize(s)}>{s}</button>)}</div>
+              <label>Colour</label>
+              <div className="row">{(quick.colors || []).map(c => <button key={c} className={color === c ? 'chip active' : 'chip'} onClick={() => setColor(c)}>{c}</button>)}</div>
+              <label>Quantity</label>
+              <div className="row qty"><button onClick={() => setQty(Math.max(1, qty - 1))}>−</button><b>{qty}</b><button onClick={() => setQty(qty + 1)}>+</button></div>
+              <button className="btn primary full" onClick={() => { addToCart(quick, size, color, qty); setQuick(null) }}>Add to bag — {naira(quick.price * qty)}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {drawer && (
+        <div className="overlay" onClick={() => setDrawer(false)}>
+          <aside className="drawer" onClick={e => e.stopPropagation()}>
+            <div className="drawer-head"><h3>Your bag ({cartCount})</h3><button className="x" onClick={() => setDrawer(false)}>×</button></div>
+            {cart.length === 0 && <p className="empty">Your bag is empty. The drop is waiting 👀</p>}
+            {cart.map(i => (
+              <div key={i.key} className="cart-row">
+                <img src={i.img} alt={i.name} />
+                <div><b>{i.name}</b><p className="meta">{i.size} · {i.color}</p>
+                  <div className="row qty small">
+                    <button onClick={() => setCart(c => c.map(x => x.key === i.key ? { ...x, qty: Math.max(1, x.qty - 1) } : x))}>−</button>
+                    <b>{i.qty}</b>
+                    <button onClick={() => setCart(c => c.map(x => x.key === i.key ? { ...x, qty: x.qty + 1 } : x))}>+</button>
+                    <button className="remove" onClick={() => setCart(c => c.filter(x => x.key !== i.key))}>Remove</button>
+                  </div>
+                </div>
+                <b>{naira(i.price * i.qty)}</b>
+              </div>
+            ))}
+            {cart.length > 0 && (
+              <>
+                <div className="promo">
+                  <input placeholder="Promo code (try STACK10)" value={promo} onChange={e => setPromo(e.target.value)} />
+                  <button className="btn dark" onClick={() => { setPromoApplied(promo.trim().toUpperCase() === 'STACK10'); setToast(promo.trim().toUpperCase() === 'STACK10' ? '10% off applied 🎉' : 'Code not recognised') }}>Apply</button>
+                </div>
+                <div className="totals">
+                  <p><span>Subtotal</span><b>{naira(subtotal)}</b></p>
+                  {discount > 0 && <p><span>STACK10 discount</span><b>-{naira(discount)}</b></p>}
+                  <p><span>Delivery</span><b>{delivery === 0 ? 'FREE' : naira(delivery)}</b></p>
+                  <p className="grand"><span>Total</span><b>{naira(total)}</b></p>
+                </div>
+                <button className="btn primary full" onClick={() => setCheckout(true)}>Checkout securely</button>
+                <button className="btn wa full" onClick={waOrder}>Order on WhatsApp instead</button>
+              </>
+            )}
+          </aside>
+        </div>
+      )}
+
+      {checkout && (
+        <div className="overlay" onClick={() => setCheckout(false)}>
+          <form className="modal checkout" onClick={e => e.stopPropagation()} onSubmit={e => { e.preventDefault(); placeOrder('Paystack (demo)') }}>
+            <button type="button" className="x" onClick={() => setCheckout(false)}>×</button>
+            <h3>Checkout</h3>
+            <p className="meta">Demo checkout — in production this opens Paystack for card/transfer payment.</p>
+            <input required placeholder="Full name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
+            <input required placeholder="Phone / WhatsApp" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} />
+            <input required placeholder="Delivery address" value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} />
+            <select value={form.city} onChange={e => setForm({ ...form, city: e.target.value })}>
+              {['Lagos', 'Abuja', 'Port Harcourt', 'Ibadan', 'Kano', 'Other'].map(c => <option key={c}>{c}</option>)}
+            </select>
+            <button className="btn primary full">Pay {naira(total)} with Paystack</button>
+            <button type="button" className="btn ghost-dark full" onClick={() => placeOrder('Pay on delivery')}>Pay on delivery (Lagos)</button>
+          </form>
+        </div>
+      )}
+
+      {order && (
+        <div className="overlay" onClick={() => setOrder(null)}>
+          <div className="modal success" onClick={e => e.stopPropagation()}>
+            <div className="check">✓</div>
+            <h3>Order confirmed, {order.customer.name?.split(' ')[0] || 'friend'}!</h3>
+            <p>Reference <b>{order.ref}</b> · {naira(order.total)} · {order.method}</p>
+            <div className="track">
+              {['Confirmed', 'Packed', 'Shipped', 'Delivered'].map((s, i) => (
+                <div key={s} className={i === 0 ? 'step done' : 'step'}><span>{i === 0 ? '✓' : i + 1}</span>{s}</div>
+              ))}
+            </div>
+            <p className="meta">Tracking updates would arrive by WhatsApp/SMS. Check Admin to manage this order.</p>
+            <button className="btn primary full" onClick={() => setOrder(null)}>Keep shopping</button>
+          </div>
+        </div>
+      )}
+
+      {toast && <div className="toast">{toast}</div>}
+      <button className="sticky-bag" onClick={() => setDrawer(true)}>🛍 Bag ({cartCount}){subtotal > 0 ? ` · ${naira(subtotal)}` : ''}</button>
+    </div>
+  )
+}
