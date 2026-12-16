@@ -1,4 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
+import {
+  Accordion, Alert, Avatar, Badge, Breadcrumb, Button, Card, CardContent,
+  CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, DropdownMenu,
+  Input, Label, Pagination, Progress, RadioGroup, Select, Separator, Skeleton,
+  Slider, Switch, Table, Tabs, Textarea, Tooltip,
+} from './components/ui/index.jsx'
 
 const img = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`
 
@@ -44,6 +50,14 @@ export default function App() {
   const [toast, setToast] = useState('')
   const [form, setForm] = useState({ name: '', phone: '', address: '', city: 'Lagos' })
   const [newProduct, setNewProduct] = useState({ name: '', price: '', cat: 'Women' })
+  const [tab, setTab] = useState('all')
+  const [maxPrice, setMaxPrice] = useState(100000)
+  const [saleOnly, setSaleOnly] = useState(false)
+  const [freeShip, setFreeShip] = useState(false)
+  const [fit, setFit] = useState('Regular')
+  const [page, setPage] = useState(1)
+  const [loading, setLoading] = useState(true)
+  useEffect(() => { const t = setTimeout(() => setLoading(false), 900); return () => clearTimeout(t) }, [])
 
   useEffect(() => { localStorage.setItem('vt-cart', JSON.stringify(cart)) }, [cart])
   useEffect(() => { localStorage.setItem('vt-products', JSON.stringify(products)) }, [products])
@@ -51,12 +65,19 @@ export default function App() {
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 2600); return () => clearTimeout(t) }, [toast])
 
   const visible = useMemo(() => {
-    let list = products.filter(p => (cat === 'All' || p.cat === cat) && p.name.toLowerCase().includes(query.toLowerCase()))
+    let list = products.filter(p =>
+      (cat === 'All' || p.cat === cat) &&
+      p.name.toLowerCase().includes(query.toLowerCase()) &&
+      p.price <= maxPrice &&
+      (!saleOnly || p.old) &&
+      (!freeShip || p.price >= 75000) &&
+      (tab === 'all' || (tab === 'new' && p.tag === 'New') || (tab === 'best' && p.rating >= 4.9) || (tab === 'sale' && p.old)),
+    )
     if (sort === 'low') list = [...list].sort((a, b) => a.price - b.price)
     if (sort === 'high') list = [...list].sort((a, b) => b.price - a.price)
     if (sort === 'rating') list = [...list].sort((a, b) => b.rating - a.rating)
     return list
-  }, [products, cat, query, sort])
+  }, [products, cat, query, sort, maxPrice, saleOnly, freeShip, tab])
 
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0)
   const discount = promoApplied ? Math.round(subtotal * 0.1) : 0
@@ -122,27 +143,71 @@ export default function App() {
       <div className="marquee"><div>{Array(2).fill('NEW DROP ✦ ANKARA FUSION ✦ FREE DELIVERY OVER ₦75K ✦ PAYSTACK SECURE ✦ ').join('')}</div></div>
 
       <main id="shop" className="shop">
-        <div className="shop-head">
+        <Breadcrumb items={['Home', 'Shop', cat]} />
+        <div className="shop-head" style={{ marginTop: 14 }}>
           <h2>{cat === 'All' ? 'The Collection' : cat}</h2>
+          <Tabs
+            value={tab}
+            onChange={(v) => { setTab(v); setPage(1) }}
+            tabs={[
+              { value: 'all', label: 'All styles' },
+              { value: 'new', label: 'New in' },
+              { value: 'best', label: 'Bestsellers' },
+              { value: 'sale', label: 'Sale' },
+            ]}
+          />
           <div className="filters">
             {CATS.map(c => <button key={c} className={cat === c ? 'chip active' : 'chip'} onClick={() => setCat(c)}>{c}</button>)}
-            <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort products">
-              <option value="featured">Featured</option><option value="low">Price: low → high</option>
-              <option value="high">Price: high → low</option><option value="rating">Top rated</option>
-            </select>
+            <DropdownMenu
+              label={`Sort: ${{ featured: 'Featured', low: 'Price ↑', high: 'Price ↓', rating: 'Top rated' }[sort]}`}
+              onSelect={setSort}
+              items={[
+                { value: 'featured', label: 'Featured' },
+                { value: 'low', label: 'Price: low → high' },
+                { value: 'high', label: 'Price: high → low' },
+                { value: 'rating', label: 'Top rated' },
+              ]}
+            />
           </div>
         </div>
 
+        <Card className="mt-6">
+          <CardContent className="grid gap-6 pt-6 md:grid-cols-4">
+            <div>
+              <Label>Max price</Label>
+              <div className="mt-3"><Slider value={maxPrice} min={15000} max={100000} onChange={setMaxPrice} format={naira} /></div>
+            </div>
+            <div className="flex flex-col gap-3">
+              <Checkbox id="sale-only" checked={saleOnly} onChange={setSaleOnly} label="On sale only" />
+              <Switch checked={freeShip} onChange={setFreeShip} label="Free-delivery styles" />
+            </div>
+            <div>
+              <Label>Preferred fit</Label>
+              <div className="mt-3"><RadioGroup name="fit" options={['Slim', 'Regular', 'Oversized']} value={fit} onChange={setFit} /></div>
+            </div>
+            <Alert title="STACK10 is live">
+              10% off your first order, plus free Lagos delivery over ₦75,000.
+            </Alert>
+          </CardContent>
+        </Card>
+
+        {loading ? (
+          <div className="grid">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i}><Skeleton className="aspect-[4/5] w-full" /><Skeleton className="mt-3 h-5 w-2/3" /><Skeleton className="mt-2 h-4 w-1/3" /></div>
+            ))}
+          </div>
+        ) : (
         <div className="grid">
-          {visible.map(p => (
+          {visible.slice((page - 1) * 8, page * 8).map(p => (
             <article key={p.id} className="card">
               <div className="card-img" onClick={() => { setQuick(p); setSize('M'); setColor(p.colors?.[0] || ''); setQty(1) }}>
                 <img src={p.img} alt={p.name} loading="lazy" />
-                {p.tag && <span className="tag">{p.tag}</span>}
+                {p.tag && <Badge className="tag">{p.tag}</Badge>}
                 {p.old && <span className="sale">-{Math.round((1 - p.price / p.old) * 100)}%</span>}
-                <button className="heart" aria-label="Add to wishlist" onClick={e => { e.stopPropagation(); setWish(w => w.includes(p.id) ? w.filter(x => x !== p.id) : [...w, p.id]) }}>
+                <Tooltip label="Save to wishlist"><button className="heart" aria-label="Add to wishlist" onClick={e => { e.stopPropagation(); setWish(w => w.includes(p.id) ? w.filter(x => x !== p.id) : [...w, p.id]) }}>
                   {wish.includes(p.id) ? '♥' : '♡'}
-                </button>
+                </button></Tooltip>
                 <span className="quick-label">Quick view</span>
               </div>
               <div className="card-body">
@@ -152,7 +217,11 @@ export default function App() {
               <button className="btn dark full" onClick={() => addToCart(p)}>Add to bag</button>
             </article>
           ))}
-          {visible.length === 0 && <p className="empty">No styles match that search yet.</p>}
+          {visible.length === 0 && <p className="empty">No styles match those filters yet.</p>}
+        </div>
+        )}
+        <div className="mt-10">
+          <Pagination page={page} pages={Math.ceil(visible.length / 8)} onChange={setPage} />
         </div>
       </main>
 
@@ -161,6 +230,49 @@ export default function App() {
         <div><b>🔒 Secure payment</b><p>Paystack card & transfer, or pay on delivery within Lagos.</p></div>
         <div><b>↩️ Easy returns</b><p>7-day size exchange, no questions, pickup arranged for you.</p></div>
         <div><b>💬 WhatsApp support</b><p>Real human styling help, 8am–10pm daily.</p></div>
+      </section>
+
+      <section className="shop" style={{ paddingTop: 10 }}>
+        <h2>Loved in Lagos</h2>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))' }}>
+          {[
+            ['Adaeze O.', 'AO', 'The Ankara blazer sold out my pop-up. Quality is serious, delivery was next day.'],
+            ['Tunde B.', 'TB', 'Ordered sneakers Monday morning, wearing them Wednesday. Checkout took one minute.'],
+            ['Fatima S.', 'FS', 'Size exchange was painless on WhatsApp. This is how every store should feel.'],
+          ].map(([name, initials, quote]) => (
+            <Card key={name}>
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <Avatar fallback={initials} />
+                  <div><CardTitle>{name}</CardTitle><CardDescription>★★★★★ Verified buyer</CardDescription></div>
+                </div>
+              </CardHeader>
+              <CardContent><p className="text-sm leading-relaxed text-muted-foreground">“{quote}”</p></CardContent>
+              <CardFooter><Badge variant="secondary">Velvet Thread customer</Badge></CardFooter>
+            </Card>
+          ))}
+        </div>
+        <Separator className="my-10" />
+        <h2>Questions</h2>
+        <Accordion items={[
+          { title: 'How fast is delivery?', body: 'Lagos 24–48 hours, nationwide 2–4 working days. Every order gets WhatsApp tracking updates.' },
+          { title: 'Can I pay on delivery?', body: 'Yes, within Lagos. Elsewhere, pay securely with Paystack card or transfer at checkout.' },
+          { title: 'What if my size is wrong?', body: 'Free size exchange within 7 days — message us on WhatsApp and we arrange pickup.' },
+          { title: 'Do you sell wholesale?', body: 'Yes. Boutiques get tiered pricing from 20 pieces. Chat with us for the wholesale list.' },
+        ]} />
+        <Card className="mt-10">
+          <CardHeader>
+            <CardTitle>Join the drop list</CardTitle>
+            <CardDescription>First access to new pieces and members-only prices.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form className="flex flex-wrap gap-3" onSubmit={e => { e.preventDefault(); setToast('Welcome to the drop list 🎉'); e.target.reset() }}>
+              <Input required type="email" placeholder="you@email.com" className="max-w-xs" />
+              <Textarea placeholder="What styles do you want more of? (optional)" className="max-w-sm" />
+              <Button type="submit" size="lg">Join</Button>
+            </form>
+          </CardContent>
+        </Card>
       </section>
 
       {admin && (
@@ -184,6 +296,12 @@ export default function App() {
             <div>
               <h3>Orders ({orders.length}) · Revenue {naira(orders.reduce((s, o) => s + o.total, 0))}</h3>
               {orders.length === 0 && <p className="meta">No orders yet — place a test order and it appears here.</p>}
+              {orders.length > 0 && (
+                <Table
+                  columns={['Reference', 'Customer', 'Items', 'Total', 'Method', 'Status']}
+                  rows={orders.map(o => [o.ref, o.customer.name || 'Guest', o.items.length, naira(o.total), o.method, o.status])}
+                />
+              )}
               {orders.map(o => (
                 <div key={o.ref} className="order-row">
                   <span><b>{o.ref}</b> · {o.customer.name || 'Guest'} · {o.items.length} item(s)</span>
@@ -246,6 +364,10 @@ export default function App() {
             ))}
             {cart.length > 0 && (
               <>
+                <div style={{ marginTop: 18 }}>
+                  <p className="meta">{subtotal - discount >= 75000 ? '🎉 Free delivery unlocked' : `Add ${naira(75000 - (subtotal - discount))} more for free delivery`}</p>
+                  <Progress value={((subtotal - discount) / 75000) * 100} />
+                </div>
                 <div className="promo">
                   <input placeholder="Promo code (try STACK10)" value={promo} onChange={e => setPromo(e.target.value)} />
                   <button className="btn dark" onClick={() => { setPromoApplied(promo.trim().toUpperCase() === 'STACK10'); setToast(promo.trim().toUpperCase() === 'STACK10' ? '10% off applied 🎉' : 'Code not recognised') }}>Apply</button>
