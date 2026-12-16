@@ -358,33 +358,36 @@ export function DropdownMenu({ label, items, onSelect }) {
   )
 }
 
-/** shadcn/ui Carousel pattern (embla-style API, dependency-free engine). */
-export function Carousel({ children, className, autoPlay = 0, showArrows = true, showDots = true }) {
-  const trackId = useId().replace(/:/g, '')
-  const trackRef = trackId
+/** shadcn/ui Carousel pattern — slow, one-by-one auto-advance. */
+export function Carousel({ children, className, autoPlay = 5500, showArrows = true, showDots = true }) {
+  const slides = Array.isArray(children) ? children : [children]
+  const count = slides.length
   const [index, setIndex] = useState(0)
-  const count = Array.isArray(children) ? children.length : 1
-  const go = (i) => {
-    const next = ((i % count) + count) % count
-    setIndex(next)
-    const el = document.getElementById(trackRef)
-    if (el) el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' })
-  }
+  const [paused, setPaused] = useState(false)
+  const go = (i) => setIndex(((i % count) + count) % count)
+
   useEffect(() => {
-    if (!autoPlay) return
-    const t = setInterval(() => setIndex((v) => {
-      const next = (v + 1) % count
-      const el = document.getElementById(trackRef)
-      if (el) el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' })
-      return next
-    }), autoPlay)
+    if (!autoPlay || paused || count < 2) return
+    const t = setInterval(() => setIndex((v) => (v + 1) % count), autoPlay)
     return () => clearInterval(t)
-  })
+  }, [autoPlay, paused, count])
+
   return (
-    <div className={cn('relative', className)} role="region" aria-roledescription="carousel">
-      <div id={trackRef} className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {(Array.isArray(children) ? children : [children]).map((child, i) => (
-          <div key={i} className="min-w-0 shrink-0 grow-0 basis-full snap-center" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${count}`}>
+    <div
+      className={cn('relative overflow-hidden', className)}
+      role="region"
+      aria-roledescription="carousel"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+    >
+      <div
+        className="flex transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+        style={{ transform: `translateX(-${index * 100}%)` }}
+      >
+        {slides.map((child, i) => (
+          <div key={i} className="min-w-0 shrink-0 grow-0 basis-full" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${count}`}>
             {child}
           </div>
         ))}
@@ -399,9 +402,9 @@ export function Carousel({ children, className, autoPlay = 0, showArrows = true,
       )}
       {showDots && count > 1 && (
         <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-2">
-          {Array.from({ length: count }).map((_, i) => (
+          {slides.map((_, i) => (
             <button key={i} aria-label={`Go to slide ${i + 1}`} onClick={() => go(i)}
-              className={cn('h-2.5 rounded-full transition-all', i === index ? 'w-8 bg-white' : 'w-2.5 bg-white/50')} />
+              className={cn('h-2.5 rounded-full transition-all duration-700', i === index ? 'w-8 bg-white' : 'w-2.5 bg-white/50')} />
           ))}
         </div>
       )}

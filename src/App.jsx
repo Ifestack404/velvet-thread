@@ -174,7 +174,7 @@ export function StoreHome() {
 
       <section className="hero">
         <div className="hero-carousel">
-          <Carousel autoPlay={4500} showDots={false}>
+          <Carousel autoPlay={6000}>
             {[
               ['photo-1490481651871-ab68de25d43d', 'New season editorial'],
               ['photo-1483985988355-763728e1935b', 'Weekend edit'],
@@ -201,7 +201,7 @@ export function StoreHome() {
 
       <section className="shop" style={{ paddingBottom: 0 }}>
         <div className="shop-head"><h2>Bestsellers</h2><a className="btn ghost-dark" href="/shop">Shop all 36 styles →</a></div>
-        <Carousel className="mt-6" autoPlay={5000}>
+        <Carousel className="mt-6" autoPlay={6500}>
           {products.filter(p => p.rating >= 4.9).slice(0, 6).map(p => (
             <a key={p.id} href={`/product/${p.id}`} className="best-slide">
               <img src={p.img} alt={p.name} loading="lazy" />
